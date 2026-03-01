@@ -46,13 +46,17 @@ body {
 .stagger > .fade-up:nth-child(6) { transition-delay: 500ms; }
 
 /* Hero slide animation */
-@keyframes fadeSlideUp {
-  from {
+@keyframes heroSlideIn {
+  0% {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(32px);
   }
-  to {
+  100% {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.hero-slide-in {
+  animation: heroSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
