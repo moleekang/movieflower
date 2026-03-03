@@ -1,9 +1,22 @@
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
-import { NOTICES, REVIEWS } from "@/lib/constants";
+import type { StoreNotice, StoreReview } from "@/lib/types";
 import FadeUp from "./FadeUp";
 
-export default function NoticeReviews() {
+function formatDate(date: Date): string {
+  const d = new Date(date);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}.${m}.${day}`;
+}
+
+interface NoticeReviewsProps {
+  notices: StoreNotice[];
+  reviews: StoreReview[];
+}
+
+export default function NoticeReviews({ notices, reviews }: NoticeReviewsProps) {
   return (
     <section className="py-24 lg:py-30 px-6 lg:px-12 bg-light-gray">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
@@ -28,9 +41,12 @@ export default function NoticeReviews() {
 
           <FadeUp>
             <ul className="flex flex-col">
-              {NOTICES.map((notice, i) => (
+              {notices.length === 0 && (
+                <li className="py-5 text-sm text-warm-gray">등록된 공지사항이 없습니다.</li>
+              )}
+              {notices.map((notice, i) => (
                 <li
-                  key={i}
+                  key={notice.id}
                   className={`flex items-center justify-between py-5 border-b border-black/[0.06] cursor-pointer hover:pl-2 transition-all ${
                     i === 0 ? "pt-0" : ""
                   }`}
@@ -46,7 +62,7 @@ export default function NoticeReviews() {
                     <span className="text-sm text-charcoal">{notice.title}</span>
                   </div>
                   <span className="text-xs text-warm-gray whitespace-nowrap ml-4">
-                    {notice.date}
+                    {formatDate(notice.createdAt)}
                   </span>
                 </li>
               ))}
@@ -75,9 +91,12 @@ export default function NoticeReviews() {
 
           <FadeUp>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {REVIEWS.map((review, i) => (
+              {reviews.length === 0 && (
+                <p className="text-sm text-warm-gray col-span-full">등록된 후기가 없습니다.</p>
+              )}
+              {reviews.map((review) => (
                 <div
-                  key={i}
+                  key={review.id}
                   className="bg-white p-7 rounded-2xl hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition-all"
                 >
                   <div className="flex gap-0.5 mb-3.5">
@@ -91,7 +110,7 @@ export default function NoticeReviews() {
                   </div>
                   <p className="text-sm leading-[1.7] text-charcoal mb-4">{review.text}</p>
                   <p className="text-xs text-warm-gray">
-                    {review.author} · {review.product}
+                    {review.author} · {review.productName}
                   </p>
                 </div>
               ))}

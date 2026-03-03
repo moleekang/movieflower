@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SITE, NAV_ITEMS } from "@/lib/constants";
-import { Phone, Menu, X } from "lucide-react";
+import { Phone, Menu, X, LogIn, LogOut, Shield, ShoppingBag } from "lucide-react";
+import { useSession, signOut } from "next-auth/react";
+import { useCart } from "@/lib/cart-context";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { data: session } = useSession();
+  const { totalItems, openDrawer } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -47,11 +51,62 @@ export default function Header() {
       </nav>
 
       {/* Right side */}
-      <div className="flex items-center gap-4 lg:gap-6">
+      <div className="flex items-center gap-3 lg:gap-5">
         <span className="hidden sm:flex items-center gap-1.5 text-[13px] text-warm-gray">
           <Phone size={14} />
           {SITE.phone}
         </span>
+
+        {/* Auth UI */}
+        {session?.user ? (
+          <div className="hidden sm:flex items-center gap-3">
+            {session.user.role === "admin" && (
+              <Link
+                href="/admin"
+                className="flex items-center gap-1 text-[13px] text-warm-gray hover:text-rose transition-colors"
+              >
+                <Shield size={14} />
+                Admin
+              </Link>
+            )}
+            <span className="text-[13px] text-charcoal font-medium">
+              {session.user.name ?? "회원"}
+            </span>
+            <button
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="flex items-center gap-1 text-[13px] text-warm-gray hover:text-rose transition-colors"
+            >
+              <LogOut size={14} />
+              로그아웃
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="hidden sm:flex items-center gap-1 text-[13px] text-warm-gray hover:text-rose transition-colors"
+          >
+            <LogIn size={14} />
+            로그인
+          </Link>
+        )}
+
+        {/* Cart icon */}
+        <button
+          onClick={openDrawer}
+          className="relative p-2 text-charcoal hover:text-rose transition-colors"
+          aria-label="장바구니"
+        >
+          <ShoppingBag size={20} />
+          {totalItems > 0 && (
+            <span
+              data-testid="cart-badge"
+              className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-rose text-white text-[10px] font-bold leading-none"
+            >
+              {totalItems > 99 ? "99+" : totalItems}
+            </span>
+          )}
+        </button>
+
         <Link
           href="/order"
           className="hidden sm:block px-7 py-2.5 bg-rose text-white rounded-full text-[13px] font-semibold hover:bg-rose-dark transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(196,114,127,0.35)]"
@@ -83,6 +138,56 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
+
+            {/* Mobile cart */}
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                openDrawer();
+              }}
+              className="py-3 px-4 text-[15px] font-medium text-charcoal hover:text-rose hover:bg-light-gray rounded-xl transition-all text-left flex items-center gap-2"
+            >
+              <ShoppingBag size={16} />
+              장바구니
+              {totalItems > 0 && (
+                <span className="ml-auto min-w-[20px] h-[20px] px-1 flex items-center justify-center rounded-full bg-rose text-white text-[11px] font-bold">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+
+            {/* Mobile auth */}
+            {session?.user ? (
+              <>
+                {session.user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="py-3 px-4 text-[15px] font-medium text-rose hover:bg-light-gray rounded-xl transition-all flex items-center gap-2"
+                  >
+                    <Shield size={16} />
+                    Admin
+                  </Link>
+                )}
+                <button
+                  onClick={() => { setMenuOpen(false); signOut({ callbackUrl: "/" }); }}
+                  className="py-3 px-4 text-[15px] font-medium text-warm-gray hover:text-rose hover:bg-light-gray rounded-xl transition-all text-left flex items-center gap-2"
+                >
+                  <LogOut size={16} />
+                  로그아웃 ({session.user.name ?? "회원"})
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="py-3 px-4 text-[15px] font-medium text-charcoal hover:text-rose hover:bg-light-gray rounded-xl transition-all flex items-center gap-2"
+              >
+                <LogIn size={16} />
+                로그인
+              </Link>
+            )}
+
             <Link
               href="/order"
               onClick={() => setMenuOpen(false)}

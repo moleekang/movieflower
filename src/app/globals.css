@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
+  /* Site brand colors */
   --color-cream: #FDF8F4;
   --color-rose: #C4727F;
   --color-rose-light: #E8A0AB;
@@ -12,8 +13,32 @@
   --color-charcoal: #2C2C2C;
   --color-warm-gray: #6B6360;
   --color-light-gray: #F5F0EC;
+
+  /* shadcn/ui semantic tokens */
+  --color-background: #FDF8F4;
+  --color-foreground: #2C2C2C;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #2C2C2C;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #2C2C2C;
+  --color-primary: #C4727F;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F5F0EC;
+  --color-secondary-foreground: #2C2C2C;
+  --color-muted: #F5F0EC;
+  --color-muted-foreground: #6B6360;
+  --color-accent: #F5F0EC;
+  --color-accent-foreground: #2C2C2C;
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E5DDD6;
+  --color-input: #E5DDD6;
+  --color-ring: #C4727F;
+
   --font-sans: var(--font-noto-sans-kr);
   --font-display: var(--font-playfair);
+
+  --radius: 0.5rem;
 }
 
 html {

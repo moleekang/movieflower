@@ -3,9 +3,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
-import type { Product } from "@/lib/constants";
+import type { StoreProduct } from "@/lib/types";
+import { useCart } from "@/lib/cart-context";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product }: { product: StoreProduct }) {
+  const imageUrl = product.images[0]?.url ?? "/placeholder.jpg";
+  const { addItem, openDrawer } = useCart();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      image: imageUrl,
+      quantity: 1,
+    });
+    openDrawer();
+  };
+
   return (
     <Link
       href={`/products/detail/${product.id}`}
@@ -13,7 +30,7 @@ export default function ProductCard({ product }: { product: Product }) {
     >
       <div className="relative h-[260px] overflow-hidden">
         <Image
-          src={product.image}
+          src={imageUrl}
           alt={product.name}
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -32,7 +49,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="text-[13px] text-warm-gray mb-4 leading-relaxed line-clamp-2">
-          {product.desc}
+          {product.description}
         </p>
         <div className="flex items-center justify-between">
           <span className="text-lg font-bold text-charcoal">
@@ -42,7 +59,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <button
             className="w-10 h-10 rounded-xl bg-light-gray flex items-center justify-center hover:bg-rose transition-colors group/cart"
             aria-label="장바구니 담기"
-            onClick={(e) => e.preventDefault()}
+            onClick={handleAddToCart}
           >
             <ShoppingCart
               size={16}
